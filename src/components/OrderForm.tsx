@@ -21,7 +21,7 @@ interface OrderFormProps {
 
 export default function OrderForm({ templeId, lines, canOrder }: OrderFormProps) {
   const { data: counters, errorUpdateCount, isFetching, refetch } = useCounters(templeId)
-  const { placeOrder, error } = usePlaceOrder(templeId)
+  const { placeOrder, lastAttempt } = usePlaceOrder(templeId)
   const isPlacingOrder = useIsPlacingOrder(templeId)
   const submitRef = useRef<HTMLButtonElement>(null)
   const {
@@ -31,7 +31,12 @@ export default function OrderForm({ templeId, lines, canOrder }: OrderFormProps)
     formState: { errors },
   } = useForm<OrderFormInput, unknown, OrderFormValues>({
     resolver: zodResolver(orderSchema),
-    defaultValues: { devoteeName: '', phone: '', counterId: '', collectionDate: '' },
+    defaultValues: {
+      devoteeName: lastAttempt?.variables?.devoteeName ?? '',
+      phone: lastAttempt?.variables?.phone ?? '',
+      counterId: lastAttempt?.variables?.counterId ?? '',
+      collectionDate: lastAttempt?.variables?.collectionDate ?? '',
+    },
   })
 
   function fieldProps(name: keyof OrderFormInput) {
@@ -97,9 +102,9 @@ export default function OrderForm({ templeId, lines, canOrder }: OrderFormProps)
           <input type="date" min={todayInKolkata()} {...fieldProps('collectionDate')} />
         </FormField>
       </fieldset>
-      {error && !isPlacingOrder && (
+      {lastAttempt?.status === 'error' && (
         <p role="alert" className="rounded border border-red-300 bg-red-50 p-4 text-red-900">
-          Your order was not placed. {error.message}
+          Your order was not placed. {lastAttempt.error?.message}
         </p>
       )}
       {!canOrder && (

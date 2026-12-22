@@ -1,10 +1,12 @@
 import { useEffect, useRef } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { z } from 'zod'
+import { useMarkOrderSeen } from '../api/placeOrder'
 import { formatRupees } from '../utils/currency'
 
 const confirmationSchema = z.object({
   orderNumber: z.string(),
+  templeId: z.string(),
   templeName: z.string(),
   counterName: z.string(),
   total: z.number(),
@@ -14,9 +16,13 @@ export default function OrderConfirmationPage() {
   const { data: order } = confirmationSchema.safeParse(useLocation().state)
   const headingRef = useRef<HTMLHeadingElement>(null)
 
+  const markOrderSeen = useMarkOrderSeen()
+  const templeId = order?.templeId
+
   useEffect(() => {
     headingRef.current?.focus()
-  }, [])
+    if (templeId) markOrderSeen(templeId)
+  }, [templeId, markOrderSeen])
 
   const details = order && [
     { label: 'Order number', value: order.orderNumber },

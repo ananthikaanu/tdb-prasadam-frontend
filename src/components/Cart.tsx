@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
-import { useIsPlacingOrder } from '../api/placeOrder'
+import { Navigate } from 'react-router-dom'
+import { useIsPlacingOrder, useLastAttempt } from '../api/placeOrder'
 import { useItems } from '../api/queries'
 import { MAX_QUANTITY, useCart, useCartStore } from '../store/cartStore'
 import { formatRupees } from '../utils/currency'
@@ -17,6 +18,7 @@ interface CartProps {
 export default function Cart({ templeId, onRetrySuccess }: CartProps) {
   const cart = useCart(templeId)
   const isPlacingOrder = useIsPlacingOrder(templeId)
+  const placedOrder = useLastAttempt(templeId)?.data
   const setQuantity = useCartStore((state) => state.setQuantity)
   const removeItem = useCartStore((state) => state.removeItem)
   const { data: items, errorUpdateCount, isFetching, refetch } = useItems(templeId)
@@ -49,6 +51,8 @@ export default function Cart({ templeId, onRetrySuccess }: CartProps) {
     setRemovedMessage(`${name} removed from the cart.`)
     removedMessageRef.current?.focus()
   }
+
+  if (placedOrder) return <Navigate to="/order-confirmation" replace state={placedOrder} />
 
   return (
     <>

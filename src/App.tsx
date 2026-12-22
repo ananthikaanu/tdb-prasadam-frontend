@@ -1,4 +1,5 @@
 import { NavLink, Route, Routes } from 'react-router-dom'
+import OrderNotice from './components/OrderNotice'
 import CartPage from './pages/CartPage'
 import ItemsPage from './pages/ItemsPage'
 import NotFoundPage from './pages/NotFoundPage'
@@ -25,6 +26,7 @@ export default function App() {
         </div>
       </header>
       <main className="mx-auto max-w-5xl px-4 py-6">
+        <OrderNotice />
         <Routes>
           <Route path="/" element={<ItemsPage />} />
           <Route path="/cart/:templeId" element={<CartPage />} />
