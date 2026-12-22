@@ -2,10 +2,20 @@ import { screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import * as mockApi from '../api/mockApi'
+import { createGate } from '../test/createGate'
 import { renderWithProviders } from '../test/renderWithProviders'
 import ItemsPage from './ItemsPage'
 
-const { apiConfig } = mockApi
+const { apiConfig, getItems } = mockApi
+
+function holdItems() {
+  const { open, opened } = createGate()
+  vi.spyOn(mockApi, 'getItems').mockImplementation(async (templeId) => {
+    await opened
+    return getItems(templeId)
+  })
+  return open
+}
 
 async function itemNames() {
   const list = await screen.findByRole('list', { name: 'Prasadam items' })
@@ -26,9 +36,10 @@ describe('ItemsPage', () => {
     const select = await screen.findByRole('combobox', { name: 'Temple' })
     expect(screen.getByText('Choose a temple to see its prasadam.')).toBeInTheDocument()
 
-    Object.assign(apiConfig, { minDelay: 50, maxDelay: 50 })
+    const releaseItems = holdItems()
     await user.selectOptions(select, 'sabarimala')
     expect(screen.getByRole('status')).toHaveTextContent('Loading items…')
+    releaseItems()
     const aravana = (await screen.findByRole('heading', { name: 'Aravana' })).closest('li')
     expect(aravana).toHaveTextContent('₹100')
   })
@@ -46,9 +57,10 @@ describe('ItemsPage', () => {
   })
 
   it('announces the number of items in one status that stays mounted', async () => {
-    apiConfig.minDelay = apiConfig.maxDelay = 50
+    const releaseItems = holdItems()
     const { user } = renderWithProviders(<ItemsPage />, '/?temple=sabarimala')
     const status = await screen.findByText('Loading items…')
+    releaseItems()
     const search = await screen.findByRole('searchbox', { name: 'Search items' })
     expect(screen.getByRole('status')).toBe(status)
     expect(status).toHaveTextContent('8 items')
@@ -125,9 +137,11 @@ describe('ItemsPage', () => {
       'The prasadam items could not be loaded.',
     )
 
-    Object.assign(apiConfig, { failureRate: 0, minDelay: 50, maxDelay: 50 })
+    apiConfig.failureRate = 0
+    const releaseItems = holdItems()
     await user.click(screen.getByRole('button', { name: 'Try again' }))
     expect(screen.getByRole('button', { name: 'Trying again…' })).toHaveFocus()
+    releaseItems()
     expect(await itemNames()).toContain('Aravana')
     await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument())
     expect(screen.getByRole('heading', { name: 'Prasadam items' })).toHaveFocus()
@@ -140,9 +154,11 @@ describe('ItemsPage', () => {
     await user.selectOptions(select, 'sabarimala')
     await screen.findByRole('alert')
 
-    Object.assign(apiConfig, { failureRate: 0, minDelay: 50, maxDelay: 50 })
+    apiConfig.failureRate = 0
+    const releaseItems = holdItems()
     await user.click(screen.getByRole('button', { name: 'Try again' }))
     await user.click(select)
+    releaseItems()
     expect(await itemNames()).toContain('Aravana')
     expect(select).toHaveFocus()
   })
