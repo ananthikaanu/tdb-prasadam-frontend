@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useIsPlacingOrder } from '../api/placeOrder'
 import { useItems } from '../api/queries'
 import type { PrasadamItem } from '../api/types'
 import { MAX_QUANTITY, useCart, useCartStore } from '../store/cartStore'
@@ -20,6 +21,7 @@ export default function TempleItems({
 }: TempleItemsProps) {
   const { data: items, errorUpdateCount, isFetching, refetch } = useItems(templeId)
   const cart = useCart(templeId)
+  const isPlacingOrder = useIsPlacingOrder(templeId)
   const addItem = useCartStore((state) => state.addItem)
   const [announcement, setAnnouncement] = useState('')
 
@@ -28,6 +30,10 @@ export default function TempleItems({
   }
 
   function addToCart(item: PrasadamItem) {
+    if (isPlacingOrder) {
+      setAnnouncement('Your order is being placed. Please wait.')
+      return
+    }
     const quantity = quantityInCart(item.id)
     if (quantity >= MAX_QUANTITY) {
       setAnnouncement(`You can order up to ${MAX_QUANTITY} of ${item.name}.`)
@@ -94,7 +100,7 @@ export default function TempleItems({
                 <div className="mt-3 flex flex-wrap items-center gap-3">
                   <button
                     type="button"
-                    aria-disabled={quantity >= MAX_QUANTITY}
+                    aria-disabled={isPlacingOrder || quantity >= MAX_QUANTITY}
                     onClick={() => addToCart(item)}
                     className="rounded bg-amber-900 px-4 py-2 font-medium text-white hover:bg-amber-800 aria-disabled:bg-stone-600"
                   >

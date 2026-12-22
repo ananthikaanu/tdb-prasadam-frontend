@@ -33,7 +33,7 @@ interface CartState {
   addItem: (templeId: string, itemId: string) => void
   setQuantity: (templeId: string, itemId: string, quantity: number) => void
   removeItem: (templeId: string, itemId: string) => void
-  clearCart: (templeId: string) => void
+  removeOrdered: (templeId: string, orderedLines: CartLine[]) => void
 }
 
 const EMPTY_CART: CartLine[] = []
@@ -72,7 +72,17 @@ export const useCartStore = create<CartState>()(
           const lines = carts[templeId] ?? EMPTY_CART
           return { carts: { ...carts, [templeId]: lines.filter((line) => line.itemId !== itemId) } }
         }),
-      clearCart: (templeId) => set(({ carts }) => ({ carts: { ...carts, [templeId]: [] } })),
+      removeOrdered: (templeId, orderedLines) =>
+        set(({ carts }) => {
+          const lines = carts[templeId] ?? EMPTY_CART
+          const remainingLines = lines.map((line) => {
+            const ordered = orderedLines.find(({ itemId }) => itemId === line.itemId)
+            return { ...line, quantity: line.quantity - (ordered?.quantity ?? 0) }
+          })
+          return {
+            carts: { ...carts, [templeId]: remainingLines.filter((line) => line.quantity > 0) },
+          }
+        }),
     }),
     {
       name: STORAGE_KEY,
