@@ -122,6 +122,17 @@ describe('placing an order', () => {
     expect(await countOrders()).toBe(1)
   })
 
+  it('does not send an order with an item no longer on offer', async () => {
+    useCartStore.setState({ carts: { sabarimala: [{ itemId: 'sab-kadala-payasam', quantity: 1 }] } })
+    const createOrder = vi.spyOn(mockApi, 'createOrder')
+    const { user } = await renderFilledForm()
+    await user.dblClick(placeOrderButton())
+    expect(createOrder).not.toHaveBeenCalled()
+    expect(placeOrderButton()).toHaveAccessibleDescription(
+      'Remove items that are no longer on offer to continue.',
+    )
+  })
+
   it('uses a new key when the order changes after a failure', async () => {
     const createOrder = vi.spyOn(mockApi, 'createOrder')
     const { user } = await renderFilledForm()
