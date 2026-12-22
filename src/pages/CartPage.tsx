@@ -1,17 +1,31 @@
+import { useRef } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useTemples } from '../api/queries'
 import Cart from '../components/Cart'
 import ErrorMessage from '../components/ErrorMessage'
 import LoadingMessage from '../components/LoadingMessage'
+import { focusAfterRetry } from '../utils/focus'
 
 export default function CartPage() {
   const { templeId } = useParams()
   const { data: temples, errorUpdateCount, isFetching, refetch } = useTemples()
+  const headingRef = useRef<HTMLHeadingElement>(null)
   const temple = temples?.find((entry) => entry.id === templeId)
+
+  function focusHeading() {
+    focusAfterRetry(() => headingRef.current?.focus())
+  }
+
+  async function retryTemples() {
+    const { isSuccess } = await refetch()
+    if (isSuccess) focusHeading()
+  }
 
   return (
     <>
-      <h1 className="mb-4 text-2xl font-bold">Your cart</h1>
+      <h1 ref={headingRef} tabIndex={-1} className="mb-4 text-2xl font-bold">
+        Your cart
+      </h1>
       {temple ? (
         <>
           <p>{temple.name}</p>
@@ -21,7 +35,7 @@ export default function CartPage() {
           >
             Back to prasadam items
           </Link>
-          <Cart key={temple.id} templeId={temple.id} />
+          <Cart key={temple.id} templeId={temple.id} onRetrySuccess={focusHeading} />
         </>
       ) : temples ? (
         <>
@@ -33,7 +47,7 @@ export default function CartPage() {
       ) : errorUpdateCount > 0 ? (
         <ErrorMessage
           message="The temple could not be loaded."
-          onRetry={refetch}
+          onRetry={retryTemples}
           isRetrying={isFetching}
         />
       ) : (

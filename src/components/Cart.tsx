@@ -10,9 +10,10 @@ const quantityOptions = Array.from({ length: MAX_QUANTITY }, (_, index) => index
 
 interface CartProps {
   templeId: string
+  onRetrySuccess: () => void
 }
 
-export default function Cart({ templeId }: CartProps) {
+export default function Cart({ templeId, onRetrySuccess }: CartProps) {
   const cart = useCart(templeId)
   const setQuantity = useCartStore((state) => state.setQuantity)
   const removeItem = useCartStore((state) => state.removeItem)
@@ -35,6 +36,11 @@ export default function Cart({ templeId }: CartProps) {
     0,
   )
   const canOrder = lines.every((line) => line.isAvailable)
+
+  async function retry() {
+    const { isSuccess } = await refetch()
+    if (isSuccess) onRetrySuccess()
+  }
 
   function removeLine(itemId: string, name: string) {
     removeItem(templeId, itemId)
@@ -74,6 +80,7 @@ export default function Cart({ templeId }: CartProps) {
                         Quantity<span className="sr-only">: {name}</span>
                       </span>
                       <select
+                        name={`quantity-${itemId}`}
                         value={quantity}
                         onChange={(event) =>
                           setQuantity(templeId, itemId, Number(event.target.value))
@@ -110,7 +117,7 @@ export default function Cart({ templeId }: CartProps) {
       ) : errorUpdateCount > 0 ? (
         <ErrorMessage
           message="Your cart items could not be loaded."
-          onRetry={refetch}
+          onRetry={retry}
           isRetrying={isFetching}
         />
       ) : (

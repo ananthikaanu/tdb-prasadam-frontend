@@ -94,6 +94,7 @@ describe('CartPage', () => {
     )
     await user.click(screen.getByRole('button', { name: 'Try again' }))
     expect(await screen.findByText('Total: ₹100')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Your cart' })).toHaveFocus()
   })
 
   it('shows a message for each invalid field and moves to the first one', async () => {
@@ -153,5 +154,6 @@ describe('CartPage', () => {
     )
     await user.click(screen.getByRole('button', { name: 'Try again' }))
     expect(await screen.findByRole('option', { name: 'Pamba Counter' })).toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: 'Collection counter' })).toHaveFocus()
   })
 })

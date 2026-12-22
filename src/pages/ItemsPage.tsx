@@ -5,6 +5,7 @@ import ErrorMessage from '../components/ErrorMessage'
 import LoadingMessage from '../components/LoadingMessage'
 import TempleItems from '../components/TempleItems'
 import { useCart } from '../store/cartStore'
+import { focusAfterRetry } from '../utils/focus'
 
 export default function ItemsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -25,10 +26,7 @@ export default function ItemsPage() {
   }
 
   function focusHeading() {
-    const focused = document.activeElement
-    if (!focused || focused === document.body || focused.closest('[role="alert"]')) {
-      headingRef.current?.focus()
-    }
+    focusAfterRetry(() => headingRef.current?.focus())
   }
 
   async function retryTemples() {

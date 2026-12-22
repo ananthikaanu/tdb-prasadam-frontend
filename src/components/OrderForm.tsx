@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useCounters } from '../api/queries'
 import { todayInKolkata } from '../utils/date'
+import { focusAfterRetry } from '../utils/focus'
 import { orderSchema, type OrderFormInput, type OrderFormValues } from '../utils/orderSchema'
 import ErrorMessage from './ErrorMessage'
 import FormField from './FormField'
@@ -21,6 +22,7 @@ export default function OrderForm({ templeId, canOrder }: OrderFormProps) {
   const {
     register,
     handleSubmit,
+    setFocus,
     formState: { errors },
   } = useForm<OrderFormInput, unknown, OrderFormValues>({
     resolver: zodResolver(orderSchema),
@@ -36,6 +38,11 @@ export default function OrderForm({ templeId, canOrder }: OrderFormProps) {
       className: inputClass,
       ...register(name),
     }
+  }
+
+  async function retryCounters() {
+    const { isSuccess } = await refetch()
+    if (isSuccess) focusAfterRetry(() => setFocus('counterId'))
   }
 
   return (
@@ -70,7 +77,7 @@ export default function OrderForm({ templeId, canOrder }: OrderFormProps) {
       {!counters && errorUpdateCount > 0 && (
         <ErrorMessage
           message="The collection counters could not be loaded."
-          onRetry={refetch}
+          onRetry={retryCounters}
           isRetrying={isFetching}
         />
       )}
