@@ -10,7 +10,8 @@ describe('App', () => {
     expect(screen.getByRole('heading', { name: 'Prasadam items' })).toBeInTheDocument()
 
     await user.click(screen.getByRole('link', { name: 'Orders' }))
-    expect(screen.getByRole('heading', { name: 'Orders' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Orders' })).toHaveFocus()
+    expect(document.title).toBe('Orders | TDB Prasadam')
     expect(screen.getByRole('link', { name: 'Orders' })).toHaveAttribute('aria-current', 'page')
   })
 

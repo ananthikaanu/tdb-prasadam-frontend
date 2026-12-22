@@ -14,6 +14,7 @@ import {
   writeOrderFilters,
   type OrderFilters,
 } from '../utils/orderFilters'
+import { usePageHeadingFocus } from '../utils/usePageHeadingFocus'
 
 function describeResults({ orders, total, page, pageSize }: OrdersResult): string {
   if (total === 0) return 'No orders found'
@@ -24,6 +25,7 @@ function describeResults({ orders, total, page, pageSize }: OrdersResult): strin
 export default function OrdersPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const filters = readOrderFilters(searchParams)
+  const headingRef = usePageHeadingFocus()
   const resultsRef = useRef<HTMLOutputElement>(null)
   const [orderToCancel, setOrderToCancel] = useState<Order | null>(null)
   const { data, error, errorUpdateCount, isFetching, isPlaceholderData, refetch } = useOrders({
@@ -63,7 +65,10 @@ export default function OrdersPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Orders</h1>
+      <title>Orders | TDB Prasadam</title>
+      <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-bold">
+        Orders
+      </h1>
       <OrderFilterBar filters={filters} onChange={changeFilters} />
       <output ref={resultsRef} tabIndex={-1} className="mt-6 block min-h-6 text-stone-700">
         {results}
