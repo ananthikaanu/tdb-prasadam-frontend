@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
 import type { UserEvent } from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
@@ -70,7 +70,7 @@ describe('ordering with the keyboard alone', () => {
     expect((await axe(container)).violations).toEqual([])
 
     await fillOrderForm(user)
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument())
     await tabTo(user, screen.getByRole('button', { name: 'Place order' }))
     await user.keyboard('{Enter}')
 
