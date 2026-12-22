@@ -90,6 +90,16 @@ describe('CartPage', () => {
     expect(await screen.findByText('This temple was not found.')).toBeInTheDocument()
   })
 
+  it('loads the temple after a failure and a retry', async () => {
+    fillCart(['sab-aravana', 1])
+    vi.spyOn(mockApi, 'getTemples').mockRejectedValueOnce(new Error('Failed'))
+    const { user } = renderCart()
+    expect(await screen.findByRole('alert')).toHaveTextContent('The temple could not be loaded.')
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(await screen.findByText('Total: ₹100')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Your cart' })).toHaveFocus()
+  })
+
   it('loads the cart items after a failure and a retry', async () => {
     fillCart(['sab-aravana', 1])
     vi.spyOn(mockApi, 'getItems').mockRejectedValueOnce(new Error('Failed'))
