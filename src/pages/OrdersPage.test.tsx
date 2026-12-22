@@ -42,8 +42,16 @@ async function findOrder(query: OrdersQuery) {
   return order
 }
 
-async function pause() {
-  await act(() => vi.advanceTimersByTimeAsync(300))
+async function advance(milliseconds: number) {
+  await act(() => vi.advanceTimersByTimeAsync(milliseconds))
+}
+
+const pause = () => advance(300)
+
+const SLOW_MS = 60_000
+
+function setDelay(milliseconds: number) {
+  Object.assign(apiConfig, { minDelay: milliseconds, maxDelay: milliseconds })
 }
 
 beforeEach(() => {
@@ -95,11 +103,13 @@ describe('orders list', () => {
     await user.click(screen.getByRole('button', { name: 'Next' }))
     await screen.findByRole('alert')
 
-    Object.assign(apiConfig, { failureRate: 0, minDelay: 100, maxDelay: 100 })
+    apiConfig.failureRate = 0
+    setDelay(SLOW_MS)
     await user.click(screen.getByRole('button', { name: 'Try again' }))
     expect(await screen.findByRole('button', { name: 'Trying again…' })).toHaveFocus()
     expect(screen.queryByRole('article')).not.toBeInTheDocument()
 
+    await advance(SLOW_MS)
     expect(await screen.findByText('Page 2 of 5')).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
@@ -285,12 +295,13 @@ describe('cancelling an order', () => {
 
   it('cannot be dismissed or sent twice while it is being cancelled', async () => {
     const { user, card, dialog } = await openDialog()
-    Object.assign(apiConfig, { minDelay: 200, maxDelay: 200 })
+    setDelay(SLOW_MS)
     await user.click(within(dialog).getByRole('button', { name: 'Yes, cancel order' }))
     await user.click(await within(dialog).findByRole('button', { name: 'Cancelling…' }))
     await user.keyboard('{Escape}')
     expect(dialog).toBeInTheDocument()
 
+    await advance(SLOW_MS)
     await waitFor(() => expect(dialog).not.toBeInTheDocument())
     expect(within(card).getByText('Cancelled')).toBeInTheDocument()
   })
@@ -299,11 +310,13 @@ describe('cancelling an order', () => {
     const order = await findOrder({ status: 'placed' })
     const { user } = renderOrders()
     const card = await screen.findByRole('article', { name: order.orderNumber })
-    Object.assign(apiConfig, { minDelay: 200, maxDelay: 200 })
+    setDelay(SLOW_MS)
     await user.selectOptions(statusFilter(), 'Collected')
     await user.click(
       within(card).getByRole('button', { name: `Cancel order ${order.orderNumber}` }),
     )
+    await advance(SLOW_MS)
+    setDelay(0)
     await waitFor(() => expect(card).not.toBeInTheDocument())
     const dialog = screen.getByRole('alertdialog', { name: `Cancel order ${order.orderNumber}?` })
 
