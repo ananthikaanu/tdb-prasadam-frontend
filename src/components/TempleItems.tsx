@@ -1,0 +1,75 @@
+import { useItems } from '../api/queries'
+import { formatRupees } from '../utils/currency'
+import ErrorMessage from './ErrorMessage'
+
+interface TempleItemsProps {
+  templeId: string
+  search: string
+  onSearchChange: (search: string) => void
+  onRetrySuccess: () => void
+}
+
+export default function TempleItems({
+  templeId,
+  search,
+  onSearchChange,
+  onRetrySuccess,
+}: TempleItemsProps) {
+  const { data: items, errorUpdateCount, isFetching, refetch } = useItems(templeId)
+
+  async function retry() {
+    const { isSuccess } = await refetch()
+    if (isSuccess) onRetrySuccess()
+  }
+
+  const activeItems = items?.filter((item) => item.active) ?? []
+  const searchText = search.trim().toLowerCase()
+  const matches = activeItems.filter((item) => item.name.toLowerCase().includes(searchText))
+  const hasFailed = !items && errorUpdateCount > 0
+
+  function statusText() {
+    if (hasFailed) return ''
+    if (!items) return 'Loading items…'
+    if (activeItems.length === 0) return 'This temple has no items on offer right now.'
+    if (matches.length === 0) return `No items match “${search.trim()}”.`
+    return matches.length === 1 ? '1 item' : `${matches.length} items`
+  }
+
+  return (
+    <>
+      {hasFailed && (
+        <ErrorMessage
+          message="The prasadam items could not be loaded."
+          onRetry={retry}
+          isRetrying={isFetching}
+        />
+      )}
+      {activeItems.length > 0 && (
+        <>
+          <label htmlFor="item-search" className="block font-medium">
+            Search items
+          </label>
+          <input
+            id="item-search"
+            type="search"
+            value={search}
+            onChange={(event) => onSearchChange(event.target.value)}
+            autoComplete="off"
+            className="mt-1 w-full rounded border border-stone-500 bg-white px-3 py-2 sm:max-w-md"
+          />
+        </>
+      )}
+      <output className="my-4 block break-words text-stone-700">{statusText()}</output>
+      {matches.length > 0 && (
+        <ul aria-label="Prasadam items" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {matches.map((item) => (
+            <li key={item.id} className="rounded border border-stone-300 bg-white p-4">
+              <h2 className="font-semibold">{item.name}</h2>
+              <p className="mt-1 text-stone-700">{formatRupees(item.price)}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  )
+}

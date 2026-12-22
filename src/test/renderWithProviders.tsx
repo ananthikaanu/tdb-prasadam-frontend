@@ -10,7 +10,9 @@ export function renderWithProviders(ui: ReactElement, route = '/') {
     user: userEvent.setup(),
     ...render(
       <QueryClientProvider client={createQueryClient()}>
-        <MemoryRouter initialEntries={[route]}>{ui}</MemoryRouter>
+        <MemoryRouter initialEntries={[route]} useTransitions={false}>
+          {ui}
+        </MemoryRouter>
       </QueryClientProvider>,
     ),
   }
