@@ -7,16 +7,27 @@ interface TempleItemsProps {
   templeId: string
   search: string
   onSearchChange: (search: string) => void
+  onRetrySuccess: () => void
 }
 
-export default function TempleItems({ templeId, search, onSearchChange }: TempleItemsProps) {
+export default function TempleItems({
+  templeId,
+  search,
+  onSearchChange,
+  onRetrySuccess,
+}: TempleItemsProps) {
   const { data: items, errorUpdateCount, isFetching, refetch } = useItems(templeId)
+
+  async function retry() {
+    const { isSuccess } = await refetch()
+    if (isSuccess) onRetrySuccess()
+  }
 
   if (!items) {
     return errorUpdateCount > 0 ? (
       <ErrorMessage
         message="The prasadam items could not be loaded."
-        onRetry={refetch}
+        onRetry={retry}
         isRetrying={isFetching}
       />
     ) : (

@@ -99,6 +99,7 @@ describe('ItemsPage', () => {
     await user.click(screen.getByRole('button', { name: 'Try again' }))
     expect(await screen.findByRole('combobox', { name: 'Temple' })).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Prasadam items' })).toHaveFocus()
   })
 
   it('keeps the error visible during an items retry, then shows the items', async () => {
@@ -115,6 +116,21 @@ describe('ItemsPage', () => {
     expect(screen.getByRole('button', { name: 'Trying again…' })).toHaveFocus()
     expect(await itemNames()).toContain('Aravana')
     await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument())
+    expect(screen.getByRole('heading', { name: 'Prasadam items' })).toHaveFocus()
+  })
+
+  it('leaves focus alone when the devotee moves on during a retry', async () => {
+    const { user } = renderWithProviders(<ItemsPage />)
+    const select = await screen.findByRole('combobox', { name: 'Temple' })
+    apiConfig.failureRate = 1
+    await user.selectOptions(select, 'sabarimala')
+    await screen.findByRole('alert')
+
+    Object.assign(apiConfig, { failureRate: 0, minDelay: 50, maxDelay: 50 })
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
+    await user.click(select)
+    expect(await itemNames()).toContain('Aravana')
+    expect(select).toHaveFocus()
   })
 
   it('has no detectable accessibility violations', async () => {
