@@ -23,6 +23,7 @@ export default function CartPage() {
 
   return (
     <>
+      <title>Your cart | TDB Prasadam</title>
       <h1 ref={headingRef} tabIndex={-1} className="mb-4 text-2xl font-bold">
         Your cart
       </h1>
@@ -31,7 +32,7 @@ export default function CartPage() {
           <p>{temple.name}</p>
           <Link
             to={`/?temple=${temple.id}`}
-            className="mt-2 inline-block text-amber-800 underline"
+            className="mt-2 inline-block py-2.5 text-amber-800 underline"
           >
             Back to prasadam items
           </Link>
@@ -40,7 +41,7 @@ export default function CartPage() {
       ) : temples ? (
         <>
           <p>This temple was not found.</p>
-          <Link to="/" className="mt-2 inline-block text-amber-800 underline">
+          <Link to="/" className="mt-2 inline-block py-2.5 text-amber-800 underline">
             Choose a temple
           </Link>
         </>

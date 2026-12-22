@@ -81,7 +81,7 @@ export default function TempleItems({
             value={search}
             onChange={(event) => onSearchChange(event.target.value)}
             autoComplete="off"
-            className="mt-1 w-full rounded border border-stone-500 bg-white px-3 py-2 sm:max-w-md"
+            className="mt-1 min-h-11 w-full rounded border border-stone-500 bg-white px-3 py-2 sm:max-w-md"
           />
         </>
       )}
@@ -102,7 +102,7 @@ export default function TempleItems({
                     type="button"
                     aria-disabled={isPlacingOrder || quantity >= MAX_QUANTITY}
                     onClick={() => addToCart(item)}
-                    className="rounded bg-amber-900 px-4 py-2 font-medium text-white hover:bg-amber-800 aria-disabled:bg-stone-600"
+                    className="min-h-11 rounded bg-amber-900 px-4 py-2 font-medium text-white hover:bg-amber-800 aria-disabled:bg-stone-600"
                   >
                     Add to cart<span className="sr-only">: {item.name}</span>
                   </button>

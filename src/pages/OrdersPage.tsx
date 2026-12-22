@@ -63,7 +63,10 @@ export default function OrdersPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Orders</h1>
+      <title>Orders | TDB Prasadam</title>
+      <h1 tabIndex={-1} className="text-2xl font-bold">
+        Orders
+      </h1>
       <OrderFilterBar filters={filters} onChange={changeFilters} />
       <output ref={resultsRef} tabIndex={-1} className="mt-6 block min-h-6 text-stone-700">
         {results}

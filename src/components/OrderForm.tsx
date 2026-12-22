@@ -11,7 +11,7 @@ import ErrorMessage from './ErrorMessage'
 import FormField from './FormField'
 
 const inputClass =
-  'mt-1 w-full rounded border border-stone-500 bg-white px-3 py-2 disabled:bg-stone-200 aria-invalid:border-red-800'
+  'mt-1 min-h-11 w-full rounded border border-stone-500 bg-white px-3 py-2 disabled:bg-stone-200 aria-invalid:border-red-800'
 
 interface OrderFormProps {
   templeId: string
@@ -112,12 +112,13 @@ export default function OrderForm({ templeId, lines, canOrder }: OrderFormProps)
           Remove items that are no longer on offer to continue.
         </p>
       )}
+      <output className="sr-only">{isPlacingOrder && 'Placing your order. Please wait.'}</output>
       <button
         ref={submitRef}
         type="submit"
         aria-disabled={isPlacingOrder || !canOrder}
         aria-describedby={canOrder ? undefined : 'order-blocked'}
-        className="rounded bg-amber-900 px-4 py-2 font-medium text-white hover:bg-amber-800 aria-disabled:bg-stone-600"
+        className="min-h-11 rounded bg-amber-900 px-4 py-2 font-medium text-white hover:bg-amber-800 aria-disabled:bg-stone-600"
       >
         {isPlacingOrder ? 'Placing order…' : 'Place order'}
       </button>

@@ -14,7 +14,7 @@ export default function ErrorMessage({ message, onRetry, isRetrying }: ErrorMess
         onClick={() => {
           if (!isRetrying) onRetry()
         }}
-        className="mt-3 rounded bg-red-800 px-4 py-2 font-medium text-white hover:bg-red-900 aria-disabled:cursor-wait aria-disabled:bg-stone-600"
+        className="mt-3 min-h-11 rounded bg-red-800 px-4 py-2 font-medium text-white hover:bg-red-900 aria-disabled:cursor-wait aria-disabled:bg-stone-600"
       >
         {isRetrying ? 'Trying again…' : 'Try again'}
       </button>

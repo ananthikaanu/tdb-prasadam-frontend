@@ -92,7 +92,7 @@ export default function Cart({ templeId, onRetrySuccess }: CartProps) {
                         onChange={(event) =>
                           setQuantity(templeId, itemId, Number(event.target.value))
                         }
-                        className="rounded border border-stone-500 bg-white px-3 py-2 disabled:bg-stone-200"
+                        className="min-h-11 rounded border border-stone-500 bg-white px-3 py-2 disabled:bg-stone-200"
                       >
                         {quantityOptions.map((option) => (
                           <option key={option} value={option}>
@@ -110,7 +110,7 @@ export default function Cart({ templeId, onRetrySuccess }: CartProps) {
                   type="button"
                   disabled={isPlacingOrder}
                   onClick={() => removeLine(itemId, name)}
-                  className="rounded border border-red-800 px-3 py-2 font-medium text-red-800 hover:bg-red-50 disabled:border-stone-500 disabled:bg-stone-200 disabled:text-stone-700"
+                  className="min-h-11 rounded border border-red-800 px-3 py-2 font-medium text-red-800 hover:bg-red-50 disabled:border-stone-500 disabled:bg-stone-200 disabled:text-stone-700"
                 >
                   Remove<span className="sr-only">: {name}</span>
                 </button>

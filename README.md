@@ -51,7 +51,7 @@ src/
   store/       cart saved in the browser
   test/        test setup and render helper
   utils/       currency and date helpers, order form rules, order filters, focus after a retry
-  App.tsx      header, navigation and routes
+  App.tsx      header, navigation, routes and focus on page change
   main.tsx     entry point and providers
 ```
 
@@ -65,3 +65,4 @@ Each problem is delivered in its own pull request, linked here.
 - P2 Cart and order form: https://github.com/ananthikaanu/tdb-prasadam-frontend/pull/7
 - P3 Order confirmation: https://github.com/ananthikaanu/tdb-prasadam-frontend/pull/8
 - P4 Orders list: https://github.com/ananthikaanu/tdb-prasadam-frontend/pull/9
+- P5 Mobile and accessibility: https://github.com/ananthikaanu/tdb-prasadam-frontend/pull/10

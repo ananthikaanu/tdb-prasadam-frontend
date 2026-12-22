@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { z } from 'zod'
 import { useMarkOrderSeen } from '../api/placeOrder'
@@ -14,16 +14,14 @@ const confirmationSchema = z.object({
 
 export default function OrderConfirmationPage() {
   const { data: order } = confirmationSchema.safeParse(useLocation().state)
-  const headingRef = useRef<HTMLHeadingElement>(null)
-
   const markOrderSeen = useMarkOrderSeen()
   const templeId = order?.templeId
 
   useEffect(() => {
-    headingRef.current?.focus()
     if (templeId) markOrderSeen(templeId)
   }, [templeId, markOrderSeen])
 
+  const heading = order ? 'Order placed' : 'No order to show'
   const details = order && [
     { label: 'Order number', value: order.orderNumber },
     { label: 'Temple', value: order.templeName },
@@ -33,8 +31,9 @@ export default function OrderConfirmationPage() {
 
   return (
     <>
-      <h1 ref={headingRef} tabIndex={-1} className="mb-4 text-2xl font-bold">
-        {order ? 'Order placed' : 'No order to show'}
+      <title>{`${heading} | TDB Prasadam`}</title>
+      <h1 tabIndex={-1} className="mb-4 text-2xl font-bold">
+        {heading}
       </h1>
       {details && (
         <>
@@ -49,7 +48,7 @@ export default function OrderConfirmationPage() {
           </dl>
         </>
       )}
-      <Link to="/" className="mt-4 inline-block text-amber-800 underline">
+      <Link to="/" className="mt-4 inline-block py-2.5 text-amber-800 underline">
         Go to prasadam items
       </Link>
     </>
