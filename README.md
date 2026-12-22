@@ -65,3 +65,4 @@ Each problem is delivered in its own pull request, linked here.
 - P2 Cart and order form: https://github.com/ananthikaanu/tdb-prasadam-frontend/pull/7
 - P3 Order confirmation: https://github.com/ananthikaanu/tdb-prasadam-frontend/pull/8
 - P4 Orders list: https://github.com/ananthikaanu/tdb-prasadam-frontend/pull/9
+- P5 Mobile and accessibility: https://github.com/ananthikaanu/tdb-prasadam-frontend/pull/10
