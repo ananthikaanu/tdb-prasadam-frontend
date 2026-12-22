@@ -7,7 +7,7 @@ import { createQueryClient } from '../api/queryClient'
 
 export function renderWithProviders(ui: ReactElement, route = '/') {
   return {
-    user: userEvent.setup(),
+    user: userEvent.setup({ delay: null }),
     ...render(
       <QueryClientProvider client={createQueryClient()}>
         <MemoryRouter initialEntries={[route]} useTransitions={false}>

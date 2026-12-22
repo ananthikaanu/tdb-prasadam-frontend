@@ -46,11 +46,11 @@ React 19, TypeScript (strict), Vite, Tailwind CSS, React Router, TanStack Query,
 ```
 src/
   api/         types, sample data, mock API, query client and query hooks
-  components/  items list, cart, order form, loading and error messages
+  components/  items list, cart, order form, orders list, loading and error messages
   pages/       one component per route
   store/       cart saved in the browser
   test/        test setup and render helper
-  utils/       currency and date helpers, order form rules, focus after a retry
+  utils/       currency and date helpers, order form rules, order filters, focus after a retry
   App.tsx      header, navigation and routes
   main.tsx     entry point and providers
 ```
@@ -64,3 +64,4 @@ Each problem is delivered in its own pull request, linked here.
 - P1 Items list: https://github.com/ananthikaanu/tdb-prasadam-frontend/pull/6
 - P2 Cart and order form: https://github.com/ananthikaanu/tdb-prasadam-frontend/pull/7
 - P3 Order confirmation: https://github.com/ananthikaanu/tdb-prasadam-frontend/pull/8
+- P4 Orders list: https://github.com/ananthikaanu/tdb-prasadam-frontend/pull/9
