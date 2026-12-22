@@ -1,0 +1,69 @@
+import { describe, expect, it } from 'vitest'
+import { MAX_QUANTITY, useCartStore } from './cartStore'
+
+const STORAGE_KEY = 'prasadam-cart'
+
+function cart(templeId = 'sabarimala') {
+  return useCartStore.getState().carts[templeId]
+}
+
+describe('cartStore', () => {
+  it('adds an item once and then raises its quantity', () => {
+    const { addItem } = useCartStore.getState()
+    addItem('sabarimala', 'sab-aravana')
+    addItem('sabarimala', 'sab-aravana')
+    addItem('sabarimala', 'sab-appam')
+    expect(cart()).toEqual([
+      { itemId: 'sab-aravana', quantity: 2 },
+      { itemId: 'sab-appam', quantity: 1 },
+    ])
+  })
+
+  it('stops at the largest quantity allowed', () => {
+    const { addItem, setQuantity } = useCartStore.getState()
+    addItem('sabarimala', 'sab-aravana')
+    setQuantity('sabarimala', 'sab-aravana', MAX_QUANTITY)
+    addItem('sabarimala', 'sab-aravana')
+    expect(cart()).toEqual([{ itemId: 'sab-aravana', quantity: MAX_QUANTITY }])
+  })
+
+  it.each([0, 1.5, MAX_QUANTITY + 1, Number.NaN])('ignores a quantity of %s', (quantity) => {
+    const { addItem, setQuantity } = useCartStore.getState()
+    addItem('sabarimala', 'sab-aravana')
+    setQuantity('sabarimala', 'sab-aravana', quantity)
+    expect(cart()).toEqual([{ itemId: 'sab-aravana', quantity: 1 }])
+  })
+
+  it('keeps a separate cart for each temple', () => {
+    const { addItem, removeItem, clearCart } = useCartStore.getState()
+    addItem('sabarimala', 'sab-aravana')
+    addItem('sabarimala', 'sab-appam')
+    addItem('ettumanoor', 'ett-modakam')
+
+    removeItem('sabarimala', 'sab-aravana')
+    expect(cart()).toEqual([{ itemId: 'sab-appam', quantity: 1 }])
+
+    clearCart('sabarimala')
+    expect(cart()).toEqual([])
+    expect(cart('ettumanoor')).toEqual([{ itemId: 'ett-modakam', quantity: 1 }])
+  })
+
+  it('restores a saved cart', async () => {
+    const carts = { sabarimala: [{ itemId: 'sab-aravana', quantity: 2 }] }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ state: { carts }, version: 0 }))
+    await useCartStore.persist.rehydrate()
+    expect(useCartStore.getState().carts).toEqual(carts)
+  })
+
+  it.each([
+    'not json',
+    'null',
+    '{"state":{"carts":[]},"version":0}',
+    '{"state":{"carts":{"sabarimala":[{"itemId":"sab-aravana","quantity":-3}]}},"version":0}',
+    '{"state":{"carts":{"sabarimala":"sab-aravana"}},"version":0}',
+  ])('starts with an empty cart when storage holds %s', async (saved) => {
+    localStorage.setItem(STORAGE_KEY, saved)
+    await useCartStore.persist.rehydrate()
+    expect(useCartStore.getState().carts).toEqual({})
+  })
+})
