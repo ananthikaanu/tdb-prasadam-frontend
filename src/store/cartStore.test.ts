@@ -35,7 +35,7 @@ describe('cartStore', () => {
   })
 
   it('keeps a separate cart for each temple', () => {
-    const { addItem, removeItem, clearCart } = useCartStore.getState()
+    const { addItem, removeItem } = useCartStore.getState()
     addItem('sabarimala', 'sab-aravana')
     addItem('sabarimala', 'sab-appam')
     addItem('ettumanoor', 'ett-modakam')
@@ -43,9 +43,29 @@ describe('cartStore', () => {
     removeItem('sabarimala', 'sab-aravana')
     expect(cart()).toEqual([{ itemId: 'sab-appam', quantity: 1 }])
 
-    clearCart('sabarimala')
+    removeItem('sabarimala', 'sab-appam')
     expect(cart()).toEqual([])
     expect(cart('ettumanoor')).toEqual([{ itemId: 'ett-modakam', quantity: 1 }])
+  })
+
+  it('removes only the ordered quantities', () => {
+    useCartStore.setState({
+      carts: {
+        sabarimala: [
+          { itemId: 'sab-aravana', quantity: 3 },
+          { itemId: 'sab-appam', quantity: 1 },
+          { itemId: 'sab-malar', quantity: 1 },
+        ],
+      },
+    })
+    useCartStore.getState().removeOrdered('sabarimala', [
+      { itemId: 'sab-aravana', quantity: 2 },
+      { itemId: 'sab-appam', quantity: 1 },
+    ])
+    expect(cart()).toEqual([
+      { itemId: 'sab-aravana', quantity: 1 },
+      { itemId: 'sab-malar', quantity: 1 },
+    ])
   })
 
   it('restores a saved cart', async () => {

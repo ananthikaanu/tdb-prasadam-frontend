@@ -19,15 +19,15 @@ export function useIsPlacingOrder(templeId: string): boolean {
 export function usePlaceOrder(templeId: string) {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
-  const clearCart = useCartStore((state) => state.clearCart)
+  const removeOrdered = useCartStore((state) => state.removeOrdered)
   const lastAttempt = useRef({ details: '', idempotencyKey: '' })
   const mutationKey = placeOrderKey(templeId)
 
   const { mutate, error } = useMutation({
     mutationKey,
     mutationFn: createOrder,
-    onSuccess: (order) => {
-      clearCart(templeId)
+    onSuccess: (order, { lines }) => {
+      removeOrdered(templeId, lines)
       void queryClient.invalidateQueries({ queryKey: ['orders'] })
       navigate('/order-confirmation', { replace: true, state: order })
     },

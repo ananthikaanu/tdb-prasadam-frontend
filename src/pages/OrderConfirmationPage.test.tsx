@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import App from '../App'
@@ -98,6 +98,18 @@ describe('placing an order', () => {
 
     await screen.findByRole('heading', { name: 'Order placed' })
     expect(await countOrders()).toBe(1)
+  })
+
+  it('keeps items added in another tab while the order was being placed', async () => {
+    const { user } = await renderFilledForm()
+    Object.assign(apiConfig, { minDelay: 100, maxDelay: 100 })
+    await user.click(placeOrderButton())
+    await screen.findByRole('button', { name: 'Placing order…' })
+    act(() => useCartStore.getState().addItem('sabarimala', 'sab-malar'))
+
+    await screen.findByRole('heading', { name: 'Order placed' })
+    expect(screen.getByText('₹250')).toBeInTheDocument()
+    expect(useCartStore.getState().carts.sabarimala).toEqual([{ itemId: 'sab-malar', quantity: 1 }])
   })
 
   it('keeps the cart and form after a failure and reuses the key on retry', async () => {
