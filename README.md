@@ -62,3 +62,4 @@ Tests sit next to the file they test.
 Each problem is delivered in its own pull request, linked here.
 
 - P1 Items list: https://github.com/ananthikaanu/tdb-prasadam-frontend/pull/6
+- P2 Cart and order form: https://github.com/ananthikaanu/tdb-prasadam-frontend/pull/7
