@@ -28,6 +28,7 @@ describe('App', () => {
   it('skips to the main content without changing the page', async () => {
     const order = {
       orderNumber: 'PRS-1051',
+      templeId: 'ettumanoor',
       templeName: 'Ettumanoor Mahadeva Temple',
       counterName: 'East Gate Counter',
       total: 60,
