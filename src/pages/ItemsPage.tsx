@@ -1,4 +1,3 @@
-import { useRef } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useTemples } from '../api/queries'
 import ErrorMessage from '../components/ErrorMessage'
@@ -6,11 +5,12 @@ import LoadingMessage from '../components/LoadingMessage'
 import TempleItems from '../components/TempleItems'
 import { useCart } from '../store/cartStore'
 import { focusAfterRetry } from '../utils/focus'
+import { usePageHeadingFocus } from '../utils/usePageHeadingFocus'
 
 export default function ItemsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const { data: temples, errorUpdateCount, isFetching, refetch } = useTemples()
-  const headingRef = useRef<HTMLHeadingElement>(null)
+  const headingRef = usePageHeadingFocus()
 
   const templeId = searchParams.get('temple')
   const search = searchParams.get('search') ?? ''
@@ -36,7 +36,10 @@ export default function ItemsPage() {
 
   return (
     <>
-      <h1 ref={headingRef} tabIndex={-1} className="mb-4 text-2xl font-bold">Prasadam items</h1>
+      <title>Prasadam items | TDB Prasadam</title>
+      <h1 ref={headingRef} tabIndex={-1} className="mb-4 text-2xl font-bold">
+        Prasadam items
+      </h1>
       {temples ? (
         <>
           <label htmlFor="temple" className="block font-medium">
@@ -46,7 +49,7 @@ export default function ItemsPage() {
             id="temple"
             value={temple?.id ?? ''}
             onChange={(event) => setSearchParams({ temple: event.target.value })}
-            className="mt-1 mb-6 w-full rounded border border-stone-500 bg-white px-3 py-2 sm:max-w-md"
+            className="mt-1 mb-6 block min-h-11 w-full rounded border border-stone-500 bg-white px-3 py-2 sm:max-w-md"
           >
             <option value="" disabled>
               Choose a temple
@@ -61,7 +64,7 @@ export default function ItemsPage() {
             <>
               <Link
                 to={`/cart/${temple.id}`}
-                className="mb-6 inline-block rounded border border-amber-900 px-4 py-2 font-medium text-amber-900 hover:bg-amber-100"
+                className="mb-6 inline-block rounded border border-amber-900 px-4 py-2.5 font-medium text-amber-900 hover:bg-amber-100"
               >
                 View cart ({cartCount})
               </Link>
