@@ -2,6 +2,7 @@ import { NavLink, Route, Routes } from 'react-router-dom'
 import CartPage from './pages/CartPage'
 import ItemsPage from './pages/ItemsPage'
 import NotFoundPage from './pages/NotFoundPage'
+import OrderConfirmationPage from './pages/OrderConfirmationPage'
 import OrdersPage from './pages/OrdersPage'
 
 const navLinkClass =
@@ -27,6 +28,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<ItemsPage />} />
           <Route path="/cart/:templeId" element={<CartPage />} />
+          <Route path="/order-confirmation" element={<OrderConfirmationPage />} />
           <Route path="/orders" element={<OrdersPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
