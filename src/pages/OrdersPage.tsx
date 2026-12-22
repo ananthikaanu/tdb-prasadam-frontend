@@ -1,7 +1,8 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useOrders } from '../api/orderQueries'
-import type { OrdersPage as OrdersResult } from '../api/types'
+import type { Order, OrdersPage as OrdersResult } from '../api/types'
+import CancelOrderDialog from '../components/CancelOrderDialog'
 import ErrorMessage from '../components/ErrorMessage'
 import OrderCard from '../components/OrderCard'
 import OrderFilterBar from '../components/OrderFilterBar'
@@ -24,6 +25,7 @@ export default function OrdersPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const filters = readOrderFilters(searchParams)
   const resultsRef = useRef<HTMLOutputElement>(null)
+  const [orderToCancel, setOrderToCancel] = useState<Order | null>(null)
   const { data, error, errorUpdateCount, isFetching, isPlaceholderData, refetch } = useOrders({
     collectionDate: filters.date || undefined,
     status: filters.status || undefined,
@@ -45,6 +47,14 @@ export default function OrdersPage() {
   async function retry() {
     const { isSuccess } = await refetch()
     if (isSuccess) focusAfterRetry(() => resultsRef.current?.focus())
+  }
+
+  function focusOrder({ id }: Order) {
+    const target =
+      document.getElementById(`cancel-order-${id}`) ??
+      document.getElementById(`order-number-${id}`) ??
+      resultsRef.current
+    target?.focus()
   }
 
   let results = ''
@@ -78,7 +88,7 @@ export default function OrdersPage() {
               <ul className="mt-2 grid gap-4">
                 {visible.orders.map((order) => (
                   <li key={order.id}>
-                    <OrderCard order={order} />
+                    <OrderCard order={order} onCancel={setOrderToCancel} />
                   </li>
                 ))}
               </ul>
@@ -91,6 +101,13 @@ export default function OrdersPage() {
             </>
           )}
         </div>
+      )}
+      {orderToCancel && (
+        <CancelOrderDialog
+          order={orderToCancel}
+          onClose={() => setOrderToCancel(null)}
+          onFocusReturn={() => focusOrder(orderToCancel)}
+        />
       )}
     </>
   )

@@ -284,4 +284,27 @@ describe('cancelling an order', () => {
     random.mockRestore()
     await waitFor(() => expect(dialog).not.toBeInTheDocument())
   })
+
+  it('stays open with its error when new results replace the order', async () => {
+    const order = await findOrder({ status: 'placed' })
+    const { user } = renderOrders()
+    const card = await screen.findByRole('article', { name: order.orderNumber })
+    Object.assign(apiConfig, { minDelay: 200, maxDelay: 200 })
+    await user.selectOptions(statusFilter(), 'Collected')
+    await user.click(
+      within(card).getByRole('button', { name: `Cancel order ${order.orderNumber}` }),
+    )
+    await waitFor(() => expect(card).not.toBeInTheDocument())
+    const dialog = screen.getByRole('alertdialog', { name: `Cancel order ${order.orderNumber}?` })
+
+    apiConfig.failureRate = 1
+    await user.click(within(dialog).getByRole('button', { name: 'Yes, cancel order' }))
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('could not be reached')
+
+    apiConfig.failureRate = 0
+    await user.click(within(dialog).getByRole('button', { name: 'Yes, cancel order' }))
+    await waitFor(() => expect(dialog).not.toBeInTheDocument())
+    await waitFor(() => expect(screen.getByText(/^Showing/)).toHaveFocus())
+    expect((await findOrder({ phone: order.phone })).status).toBe('cancelled')
+  })
 })

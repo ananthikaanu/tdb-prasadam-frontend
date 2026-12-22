@@ -1,9 +1,12 @@
-import { useId, useRef } from 'react'
 import type { Order, OrderStatus } from '../api/types'
 import { formatRupees } from '../utils/currency'
 import { formatDate } from '../utils/date'
 import { orderStatusLabels } from '../utils/orderStatus'
-import CancelOrderDialog from './CancelOrderDialog'
+
+interface OrderCardProps {
+  order: Order
+  onCancel: (order: Order) => void
+}
 
 const statusClasses: Record<OrderStatus, string> = {
   placed: 'bg-amber-100 text-amber-900',
@@ -11,27 +14,23 @@ const statusClasses: Record<OrderStatus, string> = {
   cancelled: 'bg-red-100 text-red-900',
 }
 
-export default function OrderCard({ order }: { order: Order }) {
-  const id = useId()
-  const headingRef = useRef<HTMLHeadingElement>(null)
-
+export default function OrderCard({ order, onCancel }: OrderCardProps) {
   return (
     <article
-      aria-labelledby={`${id}-number`}
+      aria-labelledby={`order-number-${order.id}`}
       className="rounded-lg border border-stone-300 bg-white p-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2
-          ref={headingRef}
-          id={`${id}-number`}
+          id={`order-number-${order.id}`}
           tabIndex={-1}
-          aria-describedby={`${id}-status`}
+          aria-describedby={`order-status-${order.id}`}
           className="text-lg font-bold"
         >
           {order.orderNumber}
         </h2>
         <p
-          id={`${id}-status`}
+          id={`order-status-${order.id}`}
           className={`rounded-full px-3 py-1 text-sm font-medium ${statusClasses[order.status]}`}
         >
           {orderStatusLabels[order.status]}
@@ -67,9 +66,19 @@ export default function OrderCard({ order }: { order: Order }) {
           <dd className="font-bold">{formatRupees(order.total)}</dd>
         </div>
       </dl>
-      <div className="mt-3 flex justify-end empty:hidden">
-        <CancelOrderDialog order={order} onCancelledClose={() => headingRef.current?.focus()} />
-      </div>
+      {order.status === 'placed' && (
+        <div className="mt-3 flex justify-end">
+          <button
+            type="button"
+            id={`cancel-order-${order.id}`}
+            aria-label={`Cancel order ${order.orderNumber}`}
+            onClick={() => onCancel(order)}
+            className="min-h-11 rounded border border-red-800 px-4 font-medium text-red-800 hover:bg-red-50"
+          >
+            Cancel order
+          </button>
+        </div>
+      )}
     </article>
   )
 }

@@ -1,48 +1,38 @@
 import * as AlertDialog from '@radix-ui/react-alert-dialog'
-import { useRef, useState } from 'react'
 import { useCancelOrder } from '../api/orderQueries'
 import type { Order } from '../api/types'
 
 interface CancelOrderDialogProps {
   order: Order
-  onCancelledClose: () => void
+  onClose: () => void
+  onFocusReturn: () => void
 }
 
-export default function CancelOrderDialog({ order, onCancelledClose }: CancelOrderDialogProps) {
-  const [open, setOpen] = useState(false)
-  const triggerRef = useRef<HTMLButtonElement>(null)
-  const { mutate, reset, error, isPending } = useCancelOrder()
+export default function CancelOrderDialog({
+  order,
+  onClose,
+  onFocusReturn,
+}: CancelOrderDialogProps) {
+  const { mutate, error, isPending } = useCancelOrder()
 
-  function changeOpen(next: boolean) {
-    if (isPending) return
-    if (next) reset()
-    setOpen(next)
+  function dismiss() {
+    if (!isPending) onClose()
   }
 
   function confirm() {
-    if (isPending || order.status !== 'placed') return
-    mutate(order.id, { onSuccess: () => setOpen(false) })
+    if (isPending) return
+    mutate(order.id, { onSuccess: onClose })
   }
 
   return (
-    <AlertDialog.Root open={open} onOpenChange={changeOpen}>
-      {order.status === 'placed' && (
-        <AlertDialog.Trigger
-          ref={triggerRef}
-          aria-label={`Cancel order ${order.orderNumber}`}
-          className="min-h-11 rounded border border-red-800 px-4 font-medium text-red-800 hover:bg-red-50"
-        >
-          Cancel order
-        </AlertDialog.Trigger>
-      )}
+    <AlertDialog.Root open onOpenChange={dismiss}>
       <AlertDialog.Portal>
         <AlertDialog.Overlay className="fixed inset-0 bg-black/50" />
         <AlertDialog.Content
           className="fixed top-1/2 left-1/2 max-h-[90dvh] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-lg bg-white p-6 shadow-xl"
           onCloseAutoFocus={(event) => {
-            if (triggerRef.current) return
             event.preventDefault()
-            onCancelledClose()
+            onFocusReturn()
           }}
         >
           <AlertDialog.Title className="text-lg font-bold">
