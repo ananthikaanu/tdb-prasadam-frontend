@@ -4,6 +4,8 @@ import { persist } from 'zustand/middleware'
 
 export const MAX_QUANTITY = 20
 
+const STORAGE_KEY = 'prasadam-cart'
+
 const cartLineSchema = z.object({
   itemId: z.string().min(1),
   quantity: z.int().min(1).max(MAX_QUANTITY),
@@ -73,7 +75,7 @@ export const useCartStore = create<CartState>()(
       clearCart: (templeId) => set(({ carts }) => ({ carts: { ...carts, [templeId]: [] } })),
     }),
     {
-      name: 'prasadam-cart',
+      name: STORAGE_KEY,
       partialize: ({ carts }) => ({ carts }),
       merge: (saved, current) => {
         const result = savedCartSchema.safeParse(saved)
@@ -82,6 +84,10 @@ export const useCartStore = create<CartState>()(
     },
   ),
 )
+
+window.addEventListener('storage', (event) => {
+  if (event.key === STORAGE_KEY) void useCartStore.persist.rehydrate()
+})
 
 export function useCart(templeId: string): CartLine[] {
   return useCartStore(({ carts }) => carts[templeId] ?? EMPTY_CART)

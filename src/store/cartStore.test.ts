@@ -55,6 +55,26 @@ describe('cartStore', () => {
     expect(useCartStore.getState().carts).toEqual(carts)
   })
 
+  it('picks up a change made in another tab and keeps it when saving', () => {
+    useCartStore.getState().addItem('sabarimala', 'sab-appam')
+    const carts = { sabarimala: [{ itemId: 'sab-aravana', quantity: 1 }] }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ state: { carts }, version: 0 }))
+    window.dispatchEvent(new StorageEvent('storage', { key: STORAGE_KEY }))
+    expect(cart()).toEqual([{ itemId: 'sab-aravana', quantity: 1 }])
+
+    useCartStore.getState().addItem('sabarimala', 'sab-appam')
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '')).toMatchObject({
+      state: {
+        carts: {
+          sabarimala: [
+            { itemId: 'sab-aravana', quantity: 1 },
+            { itemId: 'sab-appam', quantity: 1 },
+          ],
+        },
+      },
+    })
+  })
+
   it('drops only the damaged and repeated lines of a saved cart', async () => {
     const carts = {
       sabarimala: [
