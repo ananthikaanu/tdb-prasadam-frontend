@@ -45,12 +45,13 @@ React 19, TypeScript (strict), Vite, Tailwind CSS, React Router, TanStack Query,
 
 ```
 src/
-  api/      types, sample data, mock API and query client
-  pages/    one component per route
-  test/     test setup and render helper
-  utils/    currency and date helpers
-  App.tsx   header, navigation and routes
-  main.tsx  entry point and providers
+  api/         types, sample data, mock API, query client and query hooks
+  components/  items list, loading and error messages
+  pages/       one component per route
+  test/        test setup and render helper
+  utils/       currency and date helpers
+  App.tsx      header, navigation and routes
+  main.tsx     entry point and providers
 ```
 
 Tests sit next to the file they test.
