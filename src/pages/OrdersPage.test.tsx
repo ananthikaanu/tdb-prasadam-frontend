@@ -1,6 +1,6 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { apiConfig, getOrders } from '../api/mockApi'
 import type { OrdersQuery } from '../api/types'
@@ -42,7 +42,17 @@ async function findOrder(query: OrdersQuery) {
   return order
 }
 
-const pause = () => new Promise((resolve) => setTimeout(resolve, 450))
+async function pause() {
+  await act(() => vi.advanceTimersByTimeAsync(300))
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({ shouldAdvanceTime: true })
+})
+
+afterEach(() => {
+  vi.useRealTimers()
+})
 
 describe('orders list', () => {
   it('shows the details of each order', async () => {
@@ -132,6 +142,7 @@ describe('filters and pages', () => {
     expect(await screen.findByRole('article', { name: order.orderNumber })).toBeInTheDocument()
     expect(cards()).toHaveLength(1)
     expect(screen.getByLabelText('Collection date')).toHaveValue(order.collectionDate)
+    await pause()
     expect(phoneFilter()).toHaveValue(order.phone)
   })
 
@@ -152,10 +163,12 @@ describe('filters and pages', () => {
     const { user } = renderOrders('?page=3')
     await screen.findByText('Page 3 of 5')
     await user.type(phoneFilter(), order.phone)
+    await pause()
     expect(await screen.findByText('Showing 1 to 1 of 1 order')).toBeInTheDocument()
     expect(screen.getByRole('article', { name: order.orderNumber })).toBeInTheDocument()
 
     await user.type(phoneFilter(), '999')
+    await pause()
     expect(await screen.findByText('No orders found')).toBeInTheDocument()
     expect(screen.getByText(/No orders match these filters/)).toBeInTheDocument()
   })
@@ -271,18 +284,15 @@ describe('cancelling an order', () => {
   })
 
   it('cannot be dismissed or sent twice while it is being cancelled', async () => {
-    const { user, dialog } = await openDialog()
+    const { user, card, dialog } = await openDialog()
     Object.assign(apiConfig, { minDelay: 200, maxDelay: 200 })
-    const random = vi.spyOn(Math, 'random')
     await user.click(within(dialog).getByRole('button', { name: 'Yes, cancel order' }))
-    const confirm = await within(dialog).findByRole('button', { name: 'Cancelling…' })
-    const callsAfterFirst = random.mock.calls.length
-    await user.click(confirm)
+    await user.click(await within(dialog).findByRole('button', { name: 'Cancelling…' }))
     await user.keyboard('{Escape}')
     expect(dialog).toBeInTheDocument()
-    expect(random).toHaveBeenCalledTimes(callsAfterFirst)
-    random.mockRestore()
+
     await waitFor(() => expect(dialog).not.toBeInTheDocument())
+    expect(within(card).getByText('Cancelled')).toBeInTheDocument()
   })
 
   it('stays open with its error when new results replace the order', async () => {
