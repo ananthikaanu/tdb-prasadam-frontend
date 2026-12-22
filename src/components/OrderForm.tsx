@@ -51,7 +51,7 @@ export default function OrderForm({ templeId, canOrder }: OrderFormProps) {
       aria-labelledby="order-form-title"
       onChange={() => setIsChecked(false)}
       onSubmit={handleSubmit(
-        () => setIsChecked(true),
+        () => setIsChecked(canOrder),
         () => setIsChecked(false),
       )}
       className="mt-8 grid max-w-md gap-4"
@@ -87,10 +87,16 @@ export default function OrderForm({ templeId, canOrder }: OrderFormProps) {
       <FormField id="collectionDate" label="Collection date" error={errors.collectionDate?.message}>
         <input type="date" min={todayInKolkata()} {...fieldProps('collectionDate')} />
       </FormField>
+      {!canOrder && (
+        <p id="order-blocked" className="text-red-800">
+          Remove items that are no longer on offer to continue.
+        </p>
+      )}
       <button
         type="submit"
-        disabled={!canOrder}
-        className="rounded bg-amber-900 px-4 py-2 font-medium text-white hover:bg-amber-800 disabled:bg-stone-600"
+        aria-disabled={!canOrder}
+        aria-describedby={canOrder ? undefined : 'order-blocked'}
+        className="rounded bg-amber-900 px-4 py-2 font-medium text-white hover:bg-amber-800 aria-disabled:bg-stone-600"
       >
         Check details
       </button>

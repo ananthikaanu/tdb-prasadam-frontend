@@ -75,10 +75,14 @@ describe('CartPage', () => {
     expect(await screen.findByText(/No longer on offer/)).toBeInTheDocument()
     expect(screen.getByText('Total: ₹100')).toBeInTheDocument()
     const submit = screen.getByRole('button', { name: 'Check details' })
-    expect(submit).toBeDisabled()
+    expect(submit).toHaveAttribute('aria-disabled', 'true')
+    expect(submit).toHaveAccessibleDescription(
+      'Remove items that are no longer on offer to continue.',
+    )
 
     await user.click(screen.getByRole('button', { name: 'Remove: Kadala Payasam' }))
-    expect(submit).toBeEnabled()
+    expect(submit).toHaveAttribute('aria-disabled', 'false')
+    expect(submit).not.toHaveAccessibleDescription()
   })
 
   it('shows an unknown temple', async () => {
