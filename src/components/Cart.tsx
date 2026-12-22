@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { useIsPlacingOrder } from '../api/placeOrder'
 import { useItems } from '../api/queries'
 import { MAX_QUANTITY, useCart, useCartStore } from '../store/cartStore'
 import { formatRupees } from '../utils/currency'
@@ -15,6 +16,7 @@ interface CartProps {
 
 export default function Cart({ templeId, onRetrySuccess }: CartProps) {
   const cart = useCart(templeId)
+  const isPlacingOrder = useIsPlacingOrder(templeId)
   const setQuantity = useCartStore((state) => state.setQuantity)
   const removeItem = useCartStore((state) => state.removeItem)
   const { data: items, errorUpdateCount, isFetching, refetch } = useItems(templeId)
@@ -82,10 +84,11 @@ export default function Cart({ templeId, onRetrySuccess }: CartProps) {
                       <select
                         name={`quantity-${itemId}`}
                         value={quantity}
+                        disabled={isPlacingOrder}
                         onChange={(event) =>
                           setQuantity(templeId, itemId, Number(event.target.value))
                         }
-                        className="rounded border border-stone-500 bg-white px-3 py-2"
+                        className="rounded border border-stone-500 bg-white px-3 py-2 disabled:bg-stone-200"
                       >
                         {quantityOptions.map((option) => (
                           <option key={option} value={option}>
@@ -101,8 +104,9 @@ export default function Cart({ templeId, onRetrySuccess }: CartProps) {
                 )}
                 <button
                   type="button"
+                  disabled={isPlacingOrder}
                   onClick={() => removeLine(itemId, name)}
-                  className="rounded border border-red-800 px-3 py-2 font-medium text-red-800 hover:bg-red-50"
+                  className="rounded border border-red-800 px-3 py-2 font-medium text-red-800 hover:bg-red-50 disabled:border-stone-500 disabled:bg-stone-200 disabled:text-stone-700"
                 >
                   Remove<span className="sr-only">: {name}</span>
                 </button>
@@ -112,7 +116,7 @@ export default function Cart({ templeId, onRetrySuccess }: CartProps) {
           <p aria-live="polite" className="mt-4 text-right text-xl font-bold">
             Total: {formatRupees(total)}
           </p>
-          <OrderForm templeId={templeId} canOrder={canOrder} />
+          <OrderForm templeId={templeId} lines={cart} canOrder={canOrder} />
         </>
       ) : errorUpdateCount > 0 ? (
         <ErrorMessage

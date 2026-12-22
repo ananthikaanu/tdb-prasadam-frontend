@@ -74,7 +74,7 @@ describe('CartPage', () => {
     const { user } = renderCart()
     expect(await screen.findByText(/No longer on offer/)).toBeInTheDocument()
     expect(screen.getByText('Total: ₹100')).toBeInTheDocument()
-    const submit = screen.getByRole('button', { name: 'Check details' })
+    const submit = screen.getByRole('button', { name: 'Place order' })
     expect(submit).toHaveAttribute('aria-disabled', 'true')
     expect(submit).toHaveAccessibleDescription(
       'Remove items that are no longer on offer to continue.',
@@ -115,7 +115,7 @@ describe('CartPage', () => {
   it('shows a message for each invalid field and moves to the first one', async () => {
     fillCart(['sab-aravana', 1])
     const { user, container } = renderCart()
-    await user.click(await screen.findByRole('button', { name: 'Check details' }))
+    await user.click(await screen.findByRole('button', { name: 'Place order' }))
 
     const name = await screen.findByRole('textbox', { name: 'Devotee’s name' })
     const invalidFields: [HTMLElement, string][] = [
@@ -150,18 +150,18 @@ describe('CartPage', () => {
     )
     const date = screen.getByLabelText('Collection date')
     fireEvent.change(date, { target: { value: '2020-01-01' } })
-    await user.click(screen.getByRole('button', { name: 'Check details' }))
+    await user.click(screen.getByRole('button', { name: 'Place order' }))
     expect(await screen.findByText('The collection date can’t be in the past.')).toBeInTheDocument()
-    expect(screen.queryByText('Your details are valid.')).not.toBeInTheDocument()
+    expect(useCartStore.getState().carts.sabarimala).toHaveLength(1)
 
     fireEvent.change(date, { target: { value: todayInKolkata() } })
-    await user.click(screen.getByRole('button', { name: 'Check details' }))
-    expect(await screen.findByText('Your details are valid.')).toBeInTheDocument()
-    expect(date).toBeValid()
+    await user.click(screen.getByRole('button', { name: 'Place order' }))
+    expect(await screen.findByRole('heading', { name: 'Order placed' })).toBeInTheDocument()
   })
 
-  it('withdraws the valid message when the date has passed by the next check', async () => {
+  it('checks the date again when the page was left open past midnight', async () => {
     vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-06-15T06:00:00Z') })
+    const createOrder = vi.spyOn(mockApi, 'createOrder')
     fillCart(['sab-aravana', 1])
     const { user } = renderCart()
     await user.type(await screen.findByRole('textbox', { name: 'Devotee’s name' }), 'Lakshmi Nair')
@@ -172,14 +172,11 @@ describe('CartPage', () => {
       'Pamba Counter',
     )
     fireEvent.change(screen.getByLabelText('Collection date'), { target: { value: '2026-06-15' } })
-    const submit = screen.getByRole('button', { name: 'Check details' })
-    await user.click(submit)
-    expect(await screen.findByText('Your details are valid.')).toBeInTheDocument()
 
     vi.setSystemTime(new Date('2026-06-16T06:00:00Z'))
-    await user.click(submit)
+    await user.click(screen.getByRole('button', { name: 'Place order' }))
     expect(await screen.findByText('The collection date can’t be in the past.')).toBeInTheDocument()
-    expect(screen.queryByText('Your details are valid.')).not.toBeInTheDocument()
+    expect(createOrder).not.toHaveBeenCalled()
   })
 
   it('loads the counters after a failure and a retry', async () => {
