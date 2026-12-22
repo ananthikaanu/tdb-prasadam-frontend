@@ -9,8 +9,19 @@ const cartLineSchema = z.object({
   quantity: z.int().min(1).max(MAX_QUANTITY),
 })
 
+const savedLinesSchema = z
+  .array(cartLineSchema.nullable().catch(null))
+  .catch([])
+  .transform((lines) =>
+    lines
+      .filter((line) => line !== null)
+      .filter(
+        (line, index, all) => all.findIndex((other) => other.itemId === line.itemId) === index,
+      ),
+  )
+
 const savedCartSchema = z.object({
-  carts: z.record(z.string(), z.array(cartLineSchema)),
+  carts: z.record(z.string(), savedLinesSchema),
 })
 
 export type CartLine = z.infer<typeof cartLineSchema>

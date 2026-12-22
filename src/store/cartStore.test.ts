@@ -55,12 +55,30 @@ describe('cartStore', () => {
     expect(useCartStore.getState().carts).toEqual(carts)
   })
 
+  it('drops only the damaged and repeated lines of a saved cart', async () => {
+    const carts = {
+      sabarimala: [
+        { itemId: 'sab-aravana', quantity: MAX_QUANTITY + 5 },
+        { itemId: 'sab-appam', quantity: 2 },
+        { itemId: 'sab-appam', quantity: 3 },
+        null,
+      ],
+      ettumanoor: [{ itemId: 'ett-modakam', quantity: 1 }],
+      other: 'not a list',
+    }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ state: { carts }, version: 0 }))
+    await useCartStore.persist.rehydrate()
+    expect(useCartStore.getState().carts).toEqual({
+      sabarimala: [{ itemId: 'sab-appam', quantity: 2 }],
+      ettumanoor: [{ itemId: 'ett-modakam', quantity: 1 }],
+      other: [],
+    })
+  })
+
   it.each([
     'not json',
     'null',
     '{"state":{"carts":[]},"version":0}',
-    '{"state":{"carts":{"sabarimala":[{"itemId":"sab-aravana","quantity":-3}]}},"version":0}',
-    '{"state":{"carts":{"sabarimala":"sab-aravana"}},"version":0}',
   ])('starts with an empty cart when storage holds %s', async (saved) => {
     localStorage.setItem(STORAGE_KEY, saved)
     await useCartStore.persist.rehydrate()
