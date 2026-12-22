@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useTemples } from '../api/queries'
 import ErrorMessage from '../components/ErrorMessage'
@@ -5,12 +6,11 @@ import LoadingMessage from '../components/LoadingMessage'
 import TempleItems from '../components/TempleItems'
 import { useCart } from '../store/cartStore'
 import { focusAfterRetry } from '../utils/focus'
-import { usePageHeadingFocus } from '../utils/usePageHeadingFocus'
 
 export default function ItemsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const { data: temples, errorUpdateCount, isFetching, refetch } = useTemples()
-  const headingRef = usePageHeadingFocus()
+  const headingRef = useRef<HTMLHeadingElement>(null)
 
   const templeId = searchParams.get('temple')
   const search = searchParams.get('search') ?? ''

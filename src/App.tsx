@@ -1,5 +1,5 @@
-import { useRef } from 'react'
-import { NavLink, Route, Routes } from 'react-router-dom'
+import { useEffect, useRef } from 'react'
+import { NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import OrderNotice from './components/OrderNotice'
 import CartPage from './pages/CartPage'
 import ItemsPage from './pages/ItemsPage'
@@ -12,6 +12,14 @@ const navLinkClass =
 
 export default function App() {
   const mainRef = useRef<HTMLElement>(null)
+  const { pathname } = useLocation()
+  const lastPathname = useRef(pathname)
+
+  useEffect(() => {
+    if (lastPathname.current === pathname) return
+    lastPathname.current = pathname
+    mainRef.current?.querySelector('h1')?.focus()
+  }, [pathname])
 
   return (
     <>

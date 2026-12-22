@@ -1,15 +1,15 @@
+import { useRef } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useTemples } from '../api/queries'
 import Cart from '../components/Cart'
 import ErrorMessage from '../components/ErrorMessage'
 import LoadingMessage from '../components/LoadingMessage'
 import { focusAfterRetry } from '../utils/focus'
-import { usePageHeadingFocus } from '../utils/usePageHeadingFocus'
 
 export default function CartPage() {
   const { templeId } = useParams()
   const { data: temples, errorUpdateCount, isFetching, refetch } = useTemples()
-  const headingRef = usePageHeadingFocus()
+  const headingRef = useRef<HTMLHeadingElement>(null)
   const temple = temples?.find((entry) => entry.id === templeId)
 
   function focusHeading() {

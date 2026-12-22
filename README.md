@@ -50,8 +50,8 @@ src/
   pages/       one component per route
   store/       cart saved in the browser
   test/        test setup and render helper
-  utils/       currency and date helpers, order form rules, order filters, focus after a retry or page change
-  App.tsx      header, navigation and routes
+  utils/       currency and date helpers, order form rules, order filters, focus after a retry
+  App.tsx      header, navigation, routes and focus on page change
   main.tsx     entry point and providers
 ```
 

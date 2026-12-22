@@ -3,7 +3,6 @@ import { Link, useLocation } from 'react-router-dom'
 import { z } from 'zod'
 import { useMarkOrderSeen } from '../api/placeOrder'
 import { formatRupees } from '../utils/currency'
-import { usePageHeadingFocus } from '../utils/usePageHeadingFocus'
 
 const confirmationSchema = z.object({
   orderNumber: z.string(),
@@ -15,7 +14,6 @@ const confirmationSchema = z.object({
 
 export default function OrderConfirmationPage() {
   const { data: order } = confirmationSchema.safeParse(useLocation().state)
-  const headingRef = usePageHeadingFocus()
   const markOrderSeen = useMarkOrderSeen()
   const templeId = order?.templeId
 
@@ -34,7 +32,7 @@ export default function OrderConfirmationPage() {
   return (
     <>
       <title>{`${heading} | TDB Prasadam`}</title>
-      <h1 ref={headingRef} tabIndex={-1} className="mb-4 text-2xl font-bold">
+      <h1 tabIndex={-1} className="mb-4 text-2xl font-bold">
         {heading}
       </h1>
       {details && (
