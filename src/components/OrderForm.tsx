@@ -50,7 +50,10 @@ export default function OrderForm({ templeId, canOrder }: OrderFormProps) {
       noValidate
       aria-labelledby="order-form-title"
       onChange={() => setIsChecked(false)}
-      onSubmit={handleSubmit(() => setIsChecked(true))}
+      onSubmit={handleSubmit(
+        () => setIsChecked(true),
+        () => setIsChecked(false),
+      )}
       className="mt-8 grid max-w-md gap-4"
     >
       <h2 id="order-form-title" className="text-xl font-bold">

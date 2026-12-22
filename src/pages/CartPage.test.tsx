@@ -18,6 +18,7 @@ function renderCart() {
 }
 
 afterEach(() => {
+  vi.useRealTimers()
   vi.restoreAllMocks()
 })
 
@@ -143,6 +144,28 @@ describe('CartPage', () => {
     await user.click(screen.getByRole('button', { name: 'Check details' }))
     expect(await screen.findByText('Your details are valid.')).toBeInTheDocument()
     expect(date).toBeValid()
+  })
+
+  it('withdraws the valid message when the date has passed by the next check', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-06-15T06:00:00Z') })
+    fillCart(['sab-aravana', 1])
+    const { user } = renderCart()
+    await user.type(await screen.findByRole('textbox', { name: 'Devotee’s name' }), 'Lakshmi Nair')
+    await user.type(screen.getByRole('textbox', { name: 'Phone number' }), '9876543210')
+    await screen.findByRole('option', { name: 'Pamba Counter' })
+    await user.selectOptions(
+      screen.getByRole('combobox', { name: 'Collection counter' }),
+      'Pamba Counter',
+    )
+    fireEvent.change(screen.getByLabelText('Collection date'), { target: { value: '2026-06-15' } })
+    const submit = screen.getByRole('button', { name: 'Check details' })
+    await user.click(submit)
+    expect(await screen.findByText('Your details are valid.')).toBeInTheDocument()
+
+    vi.setSystemTime(new Date('2026-06-16T06:00:00Z'))
+    await user.click(submit)
+    expect(await screen.findByText('The collection date can’t be in the past.')).toBeInTheDocument()
+    expect(screen.queryByText('Your details are valid.')).not.toBeInTheDocument()
   })
 
   it('loads the counters after a failure and a retry', async () => {
