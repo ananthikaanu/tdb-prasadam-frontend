@@ -21,7 +21,7 @@ export default function App() {
           event.preventDefault()
           mainRef.current?.focus()
         }}
-        className="sr-only rounded bg-white px-4 py-3 font-medium text-amber-900 focus:not-sr-only focus:absolute focus:top-2 focus:left-2"
+        className="sr-only rounded bg-white font-medium text-amber-900 focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:px-4 focus:py-2.5 focus-visible:outline-white"
       >
         Skip to main content
       </a>
