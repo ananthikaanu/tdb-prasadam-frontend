@@ -2,9 +2,11 @@ import { useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useOrders } from '../api/orderQueries'
 import type { OrdersPage as OrdersResult } from '../api/types'
+import ErrorMessage from '../components/ErrorMessage'
 import OrderCard from '../components/OrderCard'
 import OrderFilterBar from '../components/OrderFilterBar'
 import Pagination from '../components/Pagination'
+import { focusAfterRetry } from '../utils/focus'
 import {
   FILTER_NAVIGATION,
   readOrderFilters,
@@ -22,12 +24,14 @@ export default function OrdersPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const filters = readOrderFilters(searchParams)
   const resultsRef = useRef<HTMLOutputElement>(null)
-  const { data, error, isPending, isFetching, isPlaceholderData, refetch } = useOrders({
+  const { data, error, errorUpdateCount, isFetching, isPlaceholderData, refetch } = useOrders({
     collectionDate: filters.date || undefined,
     status: filters.status || undefined,
     phone: filters.phone || undefined,
     page: filters.page,
   })
+  const hasFailed = error !== null || (errorUpdateCount > 0 && (!data || isPlaceholderData))
+  const visible = hasFailed && isPlaceholderData ? undefined : data
 
   function changeFilters(next: OrderFilters, options?: { replace: boolean }) {
     setSearchParams(writeOrderFilters(next), { ...options, state: FILTER_NAVIGATION })
@@ -38,15 +42,14 @@ export default function OrdersPage() {
     changeFilters({ ...filters, page })
   }
 
-  function retry() {
-    resultsRef.current?.focus()
-    void refetch()
+  async function retry() {
+    const { isSuccess } = await refetch()
+    if (isSuccess) focusAfterRetry(() => resultsRef.current?.focus())
   }
 
   let results = ''
-  if (isPending) results = 'Loading orders…'
-  else if (isFetching) results = 'Updating orders…'
-  else if (data) results = describeResults(data)
+  if (visible) results = isFetching ? 'Updating orders…' : describeResults(visible)
+  else if (!hasFailed) results = 'Loading orders…'
 
   return (
     <>
@@ -55,36 +58,33 @@ export default function OrdersPage() {
       <output ref={resultsRef} tabIndex={-1} className="mt-6 block min-h-6 text-stone-700">
         {results}
       </output>
-      {error && (
-        <div role="alert" className="mt-2 rounded border border-red-800 bg-red-50 p-4 text-red-900">
-          <p>{error.message}</p>
-          <button
-            type="button"
-            className="mt-3 min-h-11 rounded bg-red-800 px-4 font-medium text-white hover:bg-red-900"
-            onClick={retry}
-          >
-            Try again
-          </button>
+      {hasFailed && (
+        <div className="mt-2">
+          <ErrorMessage
+            message="The orders could not be loaded."
+            onRetry={retry}
+            isRetrying={isFetching}
+          />
         </div>
       )}
-      {data && (
+      {visible && (
         <div aria-busy={isFetching} className={isPlaceholderData ? 'opacity-60' : undefined}>
-          {data.total === 0 ? (
+          {visible.total === 0 ? (
             <p className="mt-2 rounded border border-stone-300 bg-white p-6 text-center">
               No orders match these filters. Change or clear them to see more.
             </p>
           ) : (
             <>
               <ul className="mt-2 grid gap-4">
-                {data.orders.map((order) => (
+                {visible.orders.map((order) => (
                   <li key={order.id}>
                     <OrderCard order={order} />
                   </li>
                 ))}
               </ul>
               <Pagination
-                page={data.page}
-                totalPages={data.totalPages}
+                page={visible.page}
+                totalPages={visible.totalPages}
                 isDisabled={isPlaceholderData}
                 onChange={changePage}
               />

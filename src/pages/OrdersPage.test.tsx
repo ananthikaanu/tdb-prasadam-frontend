@@ -69,11 +69,28 @@ describe('orders list', () => {
   it('shows an error and loads after trying again', async () => {
     apiConfig.failureRate = 1
     const { user } = renderOrders()
-    expect(await screen.findByRole('alert')).toHaveTextContent('could not be reached')
+    expect(await screen.findByRole('alert')).toHaveTextContent('could not be loaded')
 
     apiConfig.failureRate = 0
     await user.click(screen.getByRole('button', { name: 'Try again' }))
     expect(await screen.findByText('Showing 1 to 10 of 50 orders')).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    await waitFor(() => expect(screen.getByText(/^Showing/)).toHaveFocus())
+  })
+
+  it('keeps the error in place while a failed page is tried again', async () => {
+    const { user } = renderOrders()
+    await screen.findByText('Page 1 of 5')
+    apiConfig.failureRate = 1
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+    await screen.findByRole('alert')
+
+    Object.assign(apiConfig, { failureRate: 0, minDelay: 100, maxDelay: 100 })
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(await screen.findByRole('button', { name: 'Trying again…' })).toHaveFocus()
+    expect(screen.queryByRole('article')).not.toBeInTheDocument()
+
+    expect(await screen.findByText('Page 2 of 5')).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 })
