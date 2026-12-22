@@ -45,6 +45,20 @@ describe('ItemsPage', () => {
     expect(await itemNames()).toEqual(['Aravana'])
   })
 
+  it('announces the number of items in one status that stays mounted', async () => {
+    apiConfig.minDelay = apiConfig.maxDelay = 50
+    const { user } = renderWithProviders(<ItemsPage />, '/?temple=sabarimala')
+    const status = await screen.findByText('Loading items…')
+    const search = await screen.findByRole('searchbox', { name: 'Search items' })
+    expect(screen.getByRole('status')).toBe(status)
+    expect(status).toHaveTextContent('8 items')
+
+    await user.type(search, 'ara')
+    expect(status).toHaveTextContent('1 item')
+    await user.type(search, 'x')
+    expect(status).toHaveTextContent('No items match “arax”.')
+  })
+
   it('restores the search from the address, ignoring case and outer spaces', async () => {
     renderWithProviders(<ItemsPage />, '/?temple=sabarimala&search=%20ARA%20')
     expect(await itemNames()).toEqual(['Aravana'])
