@@ -15,7 +15,7 @@ export default function FormField({ id, label, error, children }: FormFieldProps
       </label>
       {children}
       {error && (
-        <p id={`${id}-error`} className="mt-1 text-red-800">
+        <p id={`${id}-error`} role="alert" className="mt-1 text-red-800">
           {error}
         </p>
       )}
