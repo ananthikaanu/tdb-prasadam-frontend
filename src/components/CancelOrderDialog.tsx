@@ -1,4 +1,5 @@
 import * as AlertDialog from '@radix-ui/react-alert-dialog'
+import { useRef } from 'react'
 import { useCancelOrder } from '../api/orderQueries'
 import type { Order } from '../api/types'
 
@@ -14,14 +15,21 @@ export default function CancelOrderDialog({
   onFocusReturn,
 }: CancelOrderDialogProps) {
   const { mutate, error, isPending } = useCancelOrder()
+  const isSending = useRef(false)
 
   function dismiss() {
-    if (!isPending) onClose()
+    if (!isSending.current) onClose()
   }
 
   function confirm() {
-    if (isPending) return
-    mutate(order.id, { onSuccess: onClose })
+    if (isSending.current) return
+    isSending.current = true
+    mutate(order.id, {
+      onSuccess: onClose,
+      onError: () => {
+        isSending.current = false
+      },
+    })
   }
 
   return (
